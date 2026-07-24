@@ -1,0 +1,16 @@
+#!/bin/bash
+echo "=== HerbiSight Security Audit ==="
+echo ""
+echo "--- NPM Audit ---"
+npm audit --production 2>&1 | tail -5
+echo ""
+echo "--- Dependency Check ---"
+echo "bcrypt: $(node -e "console.log(require('bcrypt/package.json').version)")"
+echo "helmet: $(node -e "console.log(require('helmet/package.json').version)")"
+echo "express-rate-limit: $(node -e "console.log(require('express-rate-limit/package.json').version)")"
+echo "jsonwebtoken: $(node -e "console.log(require('jsonwebtoken/package.json').version)")"
+echo ""
+echo "--- Security Headers Test ---"
+curl -s -I http://localhost:3000/api/health 2>/dev/null | grep -iE "content-security|strict-transport|x-frame|x-content-type|referrer" || echo "Server not running"
+echo ""
+echo "=== Audit Complete ==="
