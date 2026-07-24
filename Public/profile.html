@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - HerbiSight</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .profile-container { max-width: 600px; margin: 40px auto; padding: 30px; background: #fff; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        .profile-container h2 { color: #2d6a4f; margin-bottom: 20px; }
+        .profile-container .form-group { margin-bottom: 15px; }
+        .profile-container label { display: block; margin-bottom: 5px; font-weight: 600; color: #333; }
+        .profile-container input, .profile-container textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; }
+        .profile-container textarea { resize: vertical; min-height: 80px; }
+        .profile-container .btn { padding: 10px 24px; background: #2d6a4f; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; }
+        .profile-container .btn:hover { background: #1b4332; }
+        .profile-info { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px; }
+        .profile-info p { margin: 5px 0; font-size: 13px; }
+        .profile-info strong { color: #2d6a4f; }
+    </style>
+    <script defer src="script.js"></script>
+</head>
+<body>
+    <div class="profile-container">
+        <h2>My Profile</h2>
+
+        <div class="profile-info">
+            <p><strong>Email:</strong> <span id="profile-email"></span></p>
+            <p><strong>Member Since:</strong> <span id="member-since"></span></p>
+            <p><strong>MFA Status:</strong> <span id="mfa-status"></span></p>
+        </div>
+
+        <form id="profile-form">
+            <div class="form-group">
+                <label for="profile-name">Full Name</label>
+                <input type="text" id="profile-name" placeholder="Your name">
+            </div>
+            <div class="form-group">
+                <label for="profile-phone">Phone Number</label>
+                <input type="tel" id="profile-phone" placeholder="Your phone">
+            </div>
+            <div class="form-group">
+                <label for="profile-bio">Bio</label>
+                <textarea id="profile-bio" placeholder="Tell us about your interest in medicinal plants"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="profile-location">Location</label>
+                <input type="text" id="profile-location" placeholder="Your location">
+            </div>
+            <button type="submit" class="btn">Update Profile</button>
+        </form>
+
+        <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #eee;">
+            <a href="main.html" style="color: #2d6a4f; text-decoration: none;">Back to Home</a>
+            &nbsp;|&nbsp;
+            <a href="/api/export-data" style="color: #2d6a4f; text-decoration: none;">Export My Data</a>
+        </div>
+    </div>
+</body>
+</html>
