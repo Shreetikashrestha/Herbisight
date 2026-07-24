@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In - HerbiSight</title>
+    <link rel="stylesheet" href="style.css">
+    <script defer src="script.js"></script>
+</head>
+<body>
+
+<div class="container">
+    <div class="left-panel">
+        <h1 class="welcome-text1">WELCOME BACK TO</h1>
+        <h1 class="welcome-text delay1">HERBISIGHT</h1>
+    </div>
+
+    <div class="right-panel">
+        <h2 class="form-title">SIGN IN HERE</h2>
+
+        <form class="signin-form" id="signin-form">
+            <div class="form-group">
+                <label for="email">EMAIL ADDRESS*</label>
+                <input type="email" id="email" placeholder="Enter your email" autocomplete="email" required>
+                <small class="error-message"></small>
+            </div>
+
+            <div class="form-group">
+                <label for="password">PASSWORD*</label>
+                <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password" required>
+                <small class="error-message"></small>
+            </div>
+
+            <button type="submit" class="signin-btn">SIGN IN</button>
+
+            <div class="divider" style="text-align:center; margin:15px 0; color:#888;">OR</div>
+
+            <a href="/api/auth/google" class="signin-btn" style="display:block; text-align:center; text-decoration:none; background:#db4437; color:#fff; padding:12px; border-radius:6px; margin-bottom:15px;">
+                Sign in with Google
+            </a>
+
+            <div class="form-links">
+                <p><a href="forgotpassword.html">FORGOT PASSWORD?</a></p>
+                <p>DON'T HAVE AN ACCOUNT? <a href="signup.html">CLICK HERE</a></p>
+            </div>
+        </form>
+
+        <div id="mfa-section" style="display:none;">
+            <h3>Two-Factor Authentication</h3>
+            <form id="mfa-form">
+                <input type="hidden" id="mfa-temp-token">
+                <div class="form-group">
+                    <label for="mfa-code">ENTER MFA CODE*</label>
+                    <input type="text" id="mfa-code" placeholder="6-digit code" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" autocomplete="one-time-code">
+                </div>
+                <button type="submit" class="signin-btn">VERIFY</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
