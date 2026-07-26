@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HerbiSight - System Diagrams</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; background: #f5f7f5; color: #333; }
+
+    .nav { background: #70B174; padding: 12px 30px; display: flex; align-items: center; justify-content: space-between; }
+    .nav-brand { display: flex; align-items: center; gap: 12px; }
+    .nav-brand img { width: 50px; height: 50px; border-radius: 8px; }
+    .nav-brand h1 { font-size: 22px; color: #fff; }
+    .nav-links { display: flex; gap: 10px; }
+    .nav-links a { text-decoration: none; color: #fff; font-size: 14px; padding: 8px 14px; border-radius: 6px; background: rgba(255,255,255,0.15); transition: background 0.2s; }
+    .nav-links a:hover { background: rgba(255,255,255,0.3); }
+
+    .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+    h2 { text-align: center; font-size: 28px; color: #2d5a27; margin-bottom: 10px; }
+    .subtitle { text-align: center; color: #666; margin-bottom: 30px; font-size: 15px; }
+
+    .diagram-section {
+      background: #fff;
+      border-radius: 12px;
+      padding: 30px;
+      margin-bottom: 30px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+    .diagram-section h3 {
+      font-size: 20px;
+      color: #2d5a27;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .diagram-section h3 i { font-size: 18px; color: #70B174; }
+    .diagram-section p.desc { color: #777; font-size: 14px; margin-bottom: 20px; }
+    .mermaid { display: flex; justify-content: center; }
+
+    .footer { background: #B2DFB5; text-align: center; padding: 20px; margin-top: 40px; font-size: 14px; color: #333; }
+
+    @media (max-width: 768px) {
+      .nav { flex-direction: column; gap: 10px; }
+      .container { padding: 0 10px; }
+      .diagram-section { padding: 15px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="nav">
+    <div class="nav-brand">
+      <img src="img/logo.jpg" alt="Logo" />
+      <h1>HERBISIGHT</h1>
+    </div>
+    <div class="nav-links">
+      <a href="main.html"><i class="fas fa-home"></i> Home</a>
+      <a href="aboutus.html"><i class="fas fa-info-circle"></i> About</a>
+      <a href="contact.html"><i class="fas fa-envelope"></i> Contact</a>
+      <a href="faq.html"><i class="fas fa-question-circle"></i> FAQ</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <h2>System Architecture & Design Diagrams</h2>
+    <p class="subtitle">Technical overview of the HerbiSight Medicinal Plant Identification System</p>
+
+    <!-- Diagram 1: System Architecture -->
+    <div class="diagram-section">
+      <h3><i class="fas fa-sitemap"></i> 1. System Architecture</h3>
+      <p class="desc">High-level view of the full-stack application: frontend, backend, database, and external services.</p>
+      <div class="mermaid">
+graph TB
+    subgraph CLIENT["Frontend (Browser)"]
+        A1[HTML/CSS/JavaScript]
+        A2[main.html - Plant ID]
+        A3[signin.html - Login + MFA]
+        A4[signup.html - Registration]
+        A5[profile.html - User Profile]
+    end
+
+    subgraph BACKEND["Backend (Node.js / Express.js)"]
+        B1[Server - server.js]
+        B2[Auth Routes]
+        B2a[POST /api/login]
+        B2b[POST /api/submit-form]
+        B2c[POST /api/verify-mfa]
+        B2d[POST /api/forgot-password]
+        B3[Profile Routes]
+        B3a[GET /api/profile]
+        B3b[POST /api/mfa/setup]
+        B3c[POST /api/mfa/disable]
+        B4[Plant Routes]
+        B4a[POST /api/identify]
+        B4b[GET /api/plants]
+        B5[Admin Routes]
+        B5a[GET /api/admin/dashboard]
+        B5b[PUT /api/admin/users/:id/role]
+    end
+
+    subgraph MIDDLEWARE["Security Middleware"]
+        M1[Helmet - CSP, HSTS]
+        M2[Rate Limiter]
+        M3[express-validator]
+        M4[RBAC - isAuthenticated + requireRole]
+        M5[Activity Logger]
+        M6[Error Handler]
+    end
+
+    subgraph DATABASE["Database (MySQL 8.0 - Docker)"]
+        D1[(users)]
+        D2[(roles)]
+        D3[(plants)]
+        D4[(identifications)]
+        D5[(user_history)]
+        D6[(password_resets)]
+        D7[(temp_mfa_tokens)]
+        D8[(failed_login_attempts)]
+        D9[(activity_logs)]
+        D10[(security_events)]
+        D11[(sessions)]
+    end
+
+    subgraph EXTERNAL["External Services"]
+        E1[Google OAuth 2.0]
+        E2[Nodemailer - SMTP]
+        E3[Speakeasy - TOTP]
+    end
+
+    A1 --> B1
+    A2 --> B1
+    A3 --> B1
+    A4 --> B1
+    A5 --> B1
+
+    B1 --> M1
+    B1 --> M2
+    B1 --> M3
+    B1 --> M4
+    B1 --> M5
+    B1 --> M6
+
+    B2 --> D1
+    B3 --> D1
+    B4 --> D3
+    B4 --> D4
+    B5 --> D1
+    B5 --> D9
+
+    B2 --> E1
+    B2 --> E2
+    B2 --> E3
+
+    D1 --- D2
+    D4 --- D5
+    D8 --- D10
+      </div>
+    </div>
+
+    <!-- Diagram 2: Database ERD -->
+    <div class="diagram-section">
+      <h3><i class="fas fa-database"></i> 2. Database Entity-Relationship Diagram</h3>
+      <p class="desc">All 11 MySQL tables with primary/foreign key relationships and data flow.</p>
+      <div class="mermaid">
+erDiagram
+    users ||--o{ roles : "belongs to (role_id)"
+    users ||--o{ identifications : "creates"
+    users ||--o{ user_history : "has"
+    users ||--o{ password_resets : "requests"
+    users ||--o{ temp_mfa_tokens : "has"
+    users ||--o{ failed_login_attempts : "generates"
+    users ||--o{ activity_logs : "generates"
+    users ||--o{ security_events : "triggers"
+    plants ||--o{ identifications : "identified in"
+    plants ||--o{ user_history : "saved in"
+
+    users {
+        int id PK
+        varchar full_name
+        varchar email UK
+        varchar phone_number UK
+        varchar password
+        int role_id FK
+        tinyint mfa_enabled
+        varchar mfa_secret
+        datetime locked_until
+        varchar oauth_provider
+        int token_version
+        datetime last_login
+        datetime created_at
+    }
+
+    roles {
+        int id PK
+        varchar name UK
+        text description
+    }
+
+    plants {
+        int id PK
+        varchar name
+        varchar scientific_name
+        varchar category
+        varchar type
+        text medicinal_uses
+        text description
+        varchar image_url
+        datetime created_at
+    }
+
+    identifications {
+        int id PK
+        int user_id FK
+        int plant_id FK
+        varchar image_path
+        decimal confidence
+        text ai_result
+        datetime created_at
+    }
+
+    user_history {
+        int id PK
+        int user_id FK
+        int plant_id FK
+        varchar action
+        datetime created_at
+    }
+
+    password_resets {
+        int id PK
+        int user_id FK
+        varchar otp_hash
+        datetime expires_at
+        datetime created_at
+    }
+
+    temp_mfa_tokens {
+        int id PK
+        varchar token UK
+        int user_id FK
+        datetime expires_at
+    }
+
+    failed_login_attempts {
+        int id PK
+        int user_id FK
+        varchar ip_address
+        datetime created_at
+    }
+
+    activity_logs {
+        int id PK
+        int user_id FK
+        varchar action
+        text details
+        varchar ip_address
+        varchar user_agent
+        datetime created_at
+    }
+
+    security_events {
+        int id PK
+        int user_id FK
+        varchar event_type
+        text details
+        varchar ip_address
+        datetime created_at
+    }
+
+    sessions {
+        varchar session_id PK
+        datetime expires
+        text data
+    }
+      </div>
+    </div>
+
+    <!-- Diagram 3: Authentication Flow -->
+    <div class="diagram-section">
+      <h3><i class="fas fa-shield-alt"></i> 3. Authentication & MFA Flow</h3>
+      <p class="desc">Complete login flow with password validation, account lockout, TOTP-based MFA, and session/JWT creation.</p>
+      <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor User
+    participant FE as Frontend
+    participant BE as Express Server
+    participant DB as MySQL
+    participant SMTP as Email Service
+    participant TOTP as TOTP (Speakeasy)
+
+    User->>FE: Enter email + password
+    FE->>BE: POST /api/login
+
+    BE->>DB: Query user by email
+    DB-->>BE: User record
+
+    alt Account locked
+        BE-->>FE: 423 Account locked
+    else Invalid password
+        BE->>DB: INSERT failed_login_attempts
+        alt Attempts >= 12
+            BE->>DB: UPDATE locked_until
+            BE-->>FE: 423 Account locked after N attempts
+        else Attempts < 12
+            BE-->>FE: 401 Invalid credentials (remaining: N)
+        end
+    else MFA enabled
+        BE->>DB: INSERT temp_mfa_tokens
+        BE-->>FE: 200 MFA required + tempToken
+        User->>FE: Enter TOTP code
+        FE->>BE: POST /api/verify-mfa
+        BE->>DB: Validate tempToken
+        BE->>TOTP: verifyToken(secret, code)
+        alt Code valid
+            BE->>DB: DELETE temp_mfa_tokens
+            BE->>BE: Create session + JWT
+            BE-->>FE: 200 Login successful + accessToken
+        else Code invalid
+            BE-->>FE: 401 Invalid MFA code
+        end
+    else MFA not enabled
+        BE->>BE: Create session + JWT
+        BE-->>FE: 200 Login successful + accessToken
+    end
+
+    User->>FE: Navigate to Profile
+    FE->>BE: GET /api/profile (cookie + JWT)
+    BE->>BE: isAuthenticated (session + JWT check)
+    BE->>DB: Query user profile
+    BE-->>FE: 200 Profile data
+      </div>
+    </div>
+
+    <!-- Diagram 4: Plant Identification Flow -->
+    <div class="diagram-section">
+      <h3><i class="fas fa-leaf"></i> 4. Plant Identification Flow</h3>
+      <p class="desc">End-to-end flow from image upload through identification to result display and history logging.</p>
+      <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor User
+    participant FE as Frontend
+    participant BE as Express Server
+    participant ML as Identification Engine
+    participant DB as MySQL
+
+    User->>FE: Select plant image
+    User->>FE: Click "Identify Plant"
+    FE->>BE: POST /api/identify (multipart/form-data)
+
+    BE->>BE: Validate file type (JPEG/PNG/WebP)
+    BE->>BE: Check file size (max 5MB)
+    BE->>BE: isAuthenticated check
+
+    alt Not authenticated
+        BE-->>FE: 401 Authentication required
+    else Valid upload
+        BE->>BE: Save file to /uploads/
+        BE->>ML: Identify plant from image
+
+        alt Plant found in DB
+            ML->>DB: Query plants by name/category
+            DB-->>ML: Plant record
+            ML-->>BE: { name, scientific_name, category, medicinal_uses, confidence }
+
+            BE->>DB: INSERT identifications
+            BE->>DB: INSERT user_history (action: IDENTIFIED)
+            BE->>DB: INSERT activity_logs (action: PLANT_IDENTIFIED)
+            BE-->>FE: 200 { plant name, uses, confidence }
+        else Plant not found
+            BE-->>FE: 404 Plant not recognized
+        end
+    end
+
+    FE->>FE: Display result with plant details
+      </div>
+    </div>
+
+    <!-- Diagram 5: Security Architecture -->
+    <div class="diagram-section">
+      <h3><i class="fas fa-lock"></i> 5. Security Architecture</h3>
+      <p class="desc">All 12 security features mapped to their OWASP Top 10 categories and implementation layers.</p>
+      <div class="mermaid">
+graph LR
+    subgraph OWASP["OWASP Top 10 Mapping"]
+        A01[A01: Broken Access Control]
+        A02[A02: Cryptographic Failures]
+        A03[A03: Injection]
+        A04[A04: Insecure Design]
+        A05[A05: Security Misconfiguration]
+        A06[A06: Vulnerable Components]
+    end
+
+    subgraph SECURITY["Security Controls"]
+        S1[Session + JWT Auth]
+        S2[RBAC - admin/user roles]
+        S3[bcrypt Password Hashing]
+        S4[Parameterized SQL Queries]
+        S5[express-validator Input Validation]
+        S6[TOTP MFA - Speakeasy]
+        S7[Google OAuth 2.0]
+        S8[Rate Limiting - express-rate-limit]
+        S9[Brute-Force Protection - Account Lockout]
+        S10[Helmet Security Headers - CSP, HSTS]
+        S11[HTTPS Enforcement]
+        S12[Activity Logging - Winston]
+    end
+
+    A01 --> S1
+    A01 --> S2
+    A02 --> S3
+    A03 --> S4
+    A03 --> S5
+    A04 --> S6
+    A04 --> S7
+    A05 --> S10
+    A05 --> S11
+    A06 --> S8
+    A06 --> S9
+    S12 -.->|audit| A01
+    S12 -.->|audit| A03
+      </div>
+    </div>
+
+    <!-- Diagram 6: Deployment Architecture -->
+    <div class="diagram-section">
+      <h3><i class="fas fa-cloud-upload-alt"></i> 6. Deployment Architecture</h3>
+      <p class="desc">Docker containerized setup with MySQL and Node.js services, plus CI/CD pipeline.</p>
+      <div class="mermaid">
+graph TB
+    subgraph LOCAL["Local Development"]
+        DC[docker-compose.yml]
+        C1[MySQL 8.0 Container]
+        C2[Node.js App Container]
+        C1 -->|port 3307| C2
+        C2 -->|port 3000| USER[Browser]
+    end
+
+    subgraph CICD["CI/CD Pipeline (GitHub Actions)"]
+        G[git push]
+        J1[Job 1: Security Scan]
+        J1a[npm audit]
+        J1b[ESLint Security Rules]
+        J2[Job 2: Test]
+        J2a[npm test]
+        J2b[Validation Tests]
+        J3[Job 3: Build]
+        J3a[docker build]
+        J3b[docker push]
+
+        G --> J1
+        J1 --> J2
+        J2 --> J3
+    end
+
+    subgraph PROD["Production"]
+        APP[App Server]
+        DB[(MySQL Database)]
+        EMAIL[SMTP Server]
+        APP --> DB
+        APP --> EMAIL
+    end
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    &copy; 2025 HERBISIGHT. Medicinal Plant Identification System.
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      flowchart: { useMaxWidth: true, htmlLabels: true, curve: 'basis' },
+      sequence: { useMaxWidth: true, actorMargin: 80, mirrorActors: false },
+      er: { useMaxWidth: true }
+    });
+  </script>
+
+</body>
+</html>
