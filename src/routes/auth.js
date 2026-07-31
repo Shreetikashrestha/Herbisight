@@ -271,6 +271,7 @@ router.post('/verify-mfa', loginLimiter, async (req, res) => {
 
         if (!verifyToken(secretRows[0].mfa_secret, mfaCode)) {
             logger.warn('Invalid MFA attempt', { userId: user.user_id, ip: req.ip });
+            logActivity(user.user_id, 'MFA_FAILED', {}, req);
             return res.status(401).json({ message: 'Invalid MFA code.' });
         }
 
