@@ -5,7 +5,7 @@ function isAuthenticated(req, res, next) {
     if (req.session && req.session.userId) {
         return next();
     }
-    if (req.xhr || req.path.startsWith('/api/')) {
+    if (req.xhr || req.originalUrl.startsWith('/api/')) {
         return res.status(401).json({ message: 'Authentication required' });
     }
     res.redirect('/signin.html');
@@ -24,7 +24,7 @@ function requireRole(...roles) {
                     requiredRoles: roles,
                     ip: req.ip
                 });
-                if (req.xhr || req.path.startsWith('/api/')) {
+                if (req.xhr || req.originalUrl.startsWith('/api/')) {
                     return res.status(403).json({ message: 'Insufficient permissions' });
                 }
                 return res.status(403).send('Forbidden');
