@@ -110,7 +110,9 @@ CREATE TABLE IF NOT EXISTS plants (
     precautions TEXT,
     region VARCHAR(255),
     image_url VARCHAR(500) DEFAULT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_name (name),
+    INDEX idx_category (category)
 );
 
 CREATE TABLE IF NOT EXISTS plant_identifications (
