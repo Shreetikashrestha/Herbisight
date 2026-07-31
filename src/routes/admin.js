@@ -36,10 +36,25 @@ router.get('/dashboard', isAuthenticated, requireRole('admin'), async (req, res)
 
 router.get('/users', isAuthenticated, requireRole('admin'), async (req, res) => {
     try {
+        const page = parseInt(req.query.page) || 1;
+        const limit = Math.min(parseInt(req.query.limit) || 50, 100);
+        const offset = (page - 1) * limit;
+
         const [rows] = await pool.query(
-            'SELECT u.id, u.full_name, u.email, u.phone_number, u.created_at, u.last_login, r.name as role, u.mfa_enabled FROM users u JOIN roles r ON u.role_id = r.id ORDER BY u.created_at DESC'
+            'SELECT u.id, u.full_name, u.email, u.phone_number, u.created_at, u.last_login, r.name as role, u.mfa_enabled FROM users u JOIN roles r ON u.role_id = r.id ORDER BY u.created_at DESC LIMIT ? OFFSET ?',
+            [limit, offset]
         );
-        res.json(rows);
+        const [countResult] = await pool.query('SELECT COUNT(*) as total FROM users');
+
+        res.json({
+            users: rows,
+            pagination: {
+                page,
+                limit,
+                total: countResult[0].total,
+                pages: Math.ceil(countResult[0].total / limit)
+            }
+        });
     } catch (error) {
         logger.error('Admin users list error', { error: error.message });
         res.status(500).json({ message: 'Server error.' });
