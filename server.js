@@ -27,6 +27,8 @@ const adminRoutes = require('./src/routes/admin');
 const app = express();
 const port = process.env.PORT || 3000;
 
+app.set('trust proxy', 1);
+
 const uploadsDir = path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadsDir)) {
     fs.mkdirSync(uploadsDir, { recursive: true });
@@ -134,6 +136,16 @@ app.get('*', (req, res) => {
 app.use(errorHandler);
 
 // Graceful shutdown
+process.on('uncaughtException', (err) => {
+    logger.error('Uncaught exception', { error: err.message, stack: err.stack });
+    pool.end().then(() => process.exit(1));
+});
+
+process.on('unhandledRejection', (reason) => {
+    logger.error('Unhandled rejection', { error: reason.message || reason });
+    pool.end().then(() => process.exit(1));
+});
+
 process.on('SIGTERM', () => {
     logger.info('SIGTERM received. Shutting down gracefully.');
     pool.end().then(() => process.exit(0));
