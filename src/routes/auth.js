@@ -215,10 +215,9 @@ router.post('/login', loginLimiter, loginRules, async (req, res) => {
                 });
             }
 
-            logger.warn('Failed login', { userId: user.id, ip: req.ip, attempts: failCount, remaining: security.accountLockout.maxAttempts - failCount });
+            logger.warn('Failed login', { userId: user.id, ip: req.ip, attempts: failCount });
             return res.status(401).json({
-                message: 'Invalid email or password.',
-                attemptsRemaining: security.accountLockout.maxAttempts - failCount
+                message: 'Invalid email or password.'
             });
         }
 
