@@ -41,7 +41,7 @@ router.get('/profile', isAuthenticated, async (req, res) => {
     }
 });
 
-router.put('/profile', isAuthenticated, profileUpdateRules, async (req, res) => {
+router.put('/profile', isAuthenticated, requireRecentAuth, profileUpdateRules, async (req, res) => {
     const allowedFields = ['fullName', 'phoneNumber', 'bio', 'location', 'plantInterests'];
     const updates = {};
 
@@ -103,7 +103,7 @@ router.put('/profile', isAuthenticated, profileUpdateRules, async (req, res) => 
     }
 });
 
-router.post('/change-password', isAuthenticated, async (req, res) => {
+router.post('/change-password', isAuthenticated, requireRecentAuth, async (req, res) => {
     const { currentPassword, newPassword } = req.body;
 
     if (!currentPassword || !newPassword) {
@@ -153,7 +153,7 @@ router.post('/change-password', isAuthenticated, async (req, res) => {
     }
 });
 
-router.post('/mfa/setup', isAuthenticated, async (req, res) => {
+router.post('/mfa/setup', isAuthenticated, requireRecentAuth, async (req, res) => {
     try {
         const [rows] = await pool.query('SELECT email, mfa_secret, mfa_enabled FROM users WHERE id = ?', [req.session.userId]);
         const user = rows[0];
@@ -182,7 +182,7 @@ router.post('/mfa/setup', isAuthenticated, async (req, res) => {
     }
 });
 
-router.post('/mfa/verify-setup', isAuthenticated, async (req, res) => {
+router.post('/mfa/verify-setup', isAuthenticated, requireRecentAuth, async (req, res) => {
     const { token } = req.body;
 
     if (!token) {
