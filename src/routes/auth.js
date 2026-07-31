@@ -100,6 +100,9 @@ if (security.oauth.google.clientId && security.oauth.google.clientSecret) {
         scope: ['profile', 'email']
     }, async (accessToken, refreshToken, profile, done) => {
         try {
+            if (!profile.emails || profile.emails.length === 0) {
+                return done(null, false);
+            }
             const email = profile.emails[0].value;
             const [existing] = await pool.query('SELECT * FROM users WHERE email = ?', [email]);
 
