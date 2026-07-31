@@ -134,6 +134,16 @@ app.get('*', (req, res) => {
 app.use(errorHandler);
 
 // Graceful shutdown
+process.on('uncaughtException', (err) => {
+    logger.error('Uncaught exception', { error: err.message, stack: err.stack });
+    pool.end().then(() => process.exit(1));
+});
+
+process.on('unhandledRejection', (reason) => {
+    logger.error('Unhandled rejection', { error: reason.message || reason });
+    pool.end().then(() => process.exit(1));
+});
+
 process.on('SIGTERM', () => {
     logger.info('SIGTERM received. Shutting down gracefully.');
     pool.end().then(() => process.exit(0));
