@@ -4,7 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign In - HerbiSight</title>
+    <meta name="description" content="Sign in to your HerbiSight account to identify medicinal plants.">
     <link rel="stylesheet" href="style.css">
+    <script src="https://js.hcaptcha.com/1/api.js" async defer></script>
     <script defer src="script.js"></script>
 </head>
 <body>
@@ -31,7 +33,13 @@
                 <small class="error-message"></small>
             </div>
 
-            <button type="submit" class="signin-btn">SIGN IN</button>
+            <!-- hCaptcha Widget -->
+            <div class="captcha-wrapper">
+                <div class="h-captcha" data-sitekey="10000000-ffff-ffff-ffff-000000000001" id="signin-captcha"></div>
+                <small class="error-message" id="signin-captcha-error"></small>
+            </div>
+
+            <button type="submit" class="signin-btn" id="signin-btn">SIGN IN</button>
 
             <div class="divider" style="text-align:center; margin:15px 0; color:#888;">OR</div>
 
@@ -42,6 +50,15 @@
             <div class="form-links">
                 <p><a href="forgotpassword.html">FORGOT PASSWORD?</a></p>
                 <p>DON'T HAVE AN ACCOUNT? <a href="signup.html">CLICK HERE</a></p>
+            </div>
+
+            <!-- Shown if email not verified -->
+            <div id="resend-verification-section" style="display:none; margin-top:15px; padding:12px; background:#fff8e1; border-radius:8px; border-left:4px solid #f59e0b;">
+                <p style="margin:0 0 8px; font-size:13px; color:#92400e;">📧 Email not verified yet?</p>
+                <button type="button" id="resend-verification-btn" class="signin-btn" style="font-size:12px; padding:8px 16px; background:#f59e0b;">
+                    Resend Verification Email
+                </button>
+                <small id="resend-status" style="display:block; margin-top:6px;"></small>
             </div>
         </form>
 

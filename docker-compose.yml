@@ -27,6 +27,18 @@ services:
       - DB_NAME=herbisight
       - NODE_ENV=development
       - SESSION_SECRET=${SESSION_SECRET:-change-this-in-production}
+      - JWT_SECRET=${JWT_SECRET:-dev-jwt-secret-change-in-prod-789uvw}
+      - ENCRYPTION_KEY=${ENCRYPTION_KEY:-}
+      - BASE_URL=${BASE_URL:-http://localhost:3000}
+      - HCAPTCHA_SECRET=${HCAPTCHA_SECRET:-dev-skip}
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-465}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASS=${SMTP_PASS:-}
+      - SMTP_FROM=${SMTP_FROM:-}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
+      - GOOGLE_CALLBACK_URL=${GOOGLE_CALLBACK_URL:-http://localhost:3000/api/auth/google/callback}
     depends_on:
       db:
         condition: service_healthy

@@ -110,10 +110,10 @@ router.post('/change-password', isAuthenticated, requireRecentAuth, async (req, 
         return res.status(400).json({ message: 'Current and new passwords are required.' });
     }
 
-    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).{8,}$/;
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).{12,}$/;
     if (!passwordRegex.test(newPassword)) {
         return res.status(400).json({
-            message: 'New password must be 8+ chars with uppercase, lowercase, number, and special character.'
+            message: 'New password must be 12+ chars with uppercase, lowercase, number, and special character.'
         });
     }
 

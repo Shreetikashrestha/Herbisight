@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS users (
     mfa_enabled BOOLEAN DEFAULT FALSE,
     mfa_secret VARCHAR(255) DEFAULT NULL,
     oauth_provider VARCHAR(50) DEFAULT NULL,
+    email_verified BOOLEAN DEFAULT FALSE,
     token_version INT DEFAULT 0,
     locked_until DATETIME DEFAULT NULL,
     last_login DATETIME DEFAULT NULL,
@@ -98,6 +99,17 @@ CREATE TABLE IF NOT EXISTS temp_mfa_tokens (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     INDEX idx_token_expires (token, expires_at)
+);
+
+CREATE TABLE IF NOT EXISTS email_verification_tokens (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    token VARCHAR(255) NOT NULL UNIQUE,
+    expires_at DATETIME NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    INDEX idx_token (token),
+    INDEX idx_user (user_id)
 );
 
 CREATE TABLE IF NOT EXISTS plants (

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Email - HerbiSight</title>
+    <meta name="description" content="Verify your HerbiSight email address.">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0d1f17 0%, #1a3a28 50%, #0d1f17 100%);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .verify-card {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 48px 40px;
+            max-width: 480px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+        }
+
+        .verify-icon {
+            font-size: 72px;
+            margin-bottom: 16px;
+            display: block;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .verify-card h1 {
+            color: #ffffff;
+            font-size: 28px;
+            font-weight: 700;
+            margin: 0 0 12px;
+        }
+
+        .verify-card p {
+            color: rgba(255,255,255,0.7);
+            font-size: 15px;
+            line-height: 1.6;
+            margin: 0 0 24px;
+        }
+
+        .status-box {
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            font-size: 14px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .status-box.success {
+            background: rgba(45, 106, 79, 0.3);
+            border: 1px solid #2d6a4f;
+            color: #6ee7b7;
+        }
+
+        .status-box.error {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+        }
+
+        .status-box.loading {
+            background: rgba(245, 158, 11, 0.15);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            color: #fcd34d;
+            display: block;
+        }
+
+        .btn-primary {
+            display: inline-block;
+            background: linear-gradient(135deg, #2d6a4f, #52b788);
+            color: white;
+            padding: 14px 28px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 15px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 6px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(45,106,79,0.4);
+        }
+
+        .btn-secondary {
+            display: inline-block;
+            background: rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.8);
+            padding: 14px 28px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 15px;
+            border: 1px solid rgba(255,255,255,0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 6px;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.15);
+            transform: translateY(-2px);
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: #52b788;
+            animation: spin 0.8s linear infinite;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="verify-card">
+    <span class="verify-icon" id="verify-icon">🌿</span>
+    <h1 id="verify-title">Verifying your email…</h1>
+    <p id="verify-description">Please wait while we activate your HerbiSight account.</p>
+
+    <div class="status-box loading" id="status-box">
+        <span class="spinner"></span> Checking your verification token…
+    </div>
+
+    <div id="verify-actions" style="display:none;"></div>
+</div>
+
+<script>
+    (async function () {
+        const params = new URLSearchParams(window.location.search);
+        let token = params.get('token');
+        if (!token) {
+            const hrefMatch = window.location.href.match(/[?&]token=([^&#]+)/);
+            if (hrefMatch) token = decodeURIComponent(hrefMatch[1]);
+        }
+        const statusBox = document.getElementById('status-box');
+        const verifyIcon = document.getElementById('verify-icon');
+        const verifyTitle = document.getElementById('verify-title');
+        const verifyDesc = document.getElementById('verify-description');
+        const actionsDiv = document.getElementById('verify-actions');
+
+        function showSuccess(msg) {
+            verifyIcon.textContent = '✅';
+            verifyTitle.textContent = 'Email Verified!';
+            verifyDesc.textContent = msg;
+            statusBox.className = 'status-box success';
+            statusBox.textContent = '✓ ' + msg;
+            statusBox.style.display = 'block';
+            actionsDiv.style.display = 'block';
+            actionsDiv.innerHTML = `<a href="signin.html" class="btn-primary">Sign In Now</a>`;
+        }
+
+        function showError(msg) {
+            verifyIcon.textContent = '❌';
+            verifyTitle.textContent = 'Verification Failed';
+            verifyDesc.textContent = msg;
+            statusBox.className = 'status-box error';
+            statusBox.textContent = '✗ ' + msg;
+            statusBox.style.display = 'block';
+            actionsDiv.style.display = 'block';
+            actionsDiv.innerHTML = `
+                <a href="signin.html" class="btn-secondary">Back to Sign In</a>
+                <button class="btn-primary" onclick="showResend()">Resend Verification</button>
+            `;
+        }
+
+        function showResend() {
+            actionsDiv.innerHTML = `
+                <p style="color:rgba(255,255,255,0.7); font-size:14px; margin-bottom:12px;">Enter your email to get a new verification link:</p>
+                <input type="email" id="resend-email" placeholder="your@email.com"
+                    style="width:100%; padding:12px 16px; border-radius:8px; border:1px solid rgba(255,255,255,0.2);
+                           background:rgba(255,255,255,0.08); color:#fff; font-size:14px; box-sizing:border-box; margin-bottom:12px;">
+                <button class="btn-primary" onclick="doResend()">Send New Link</button>
+                <small id="resend-msg" style="display:block; margin-top:10px; color:#6ee7b7;"></small>
+            `;
+        }
+
+        async function doResend() {
+            const email = document.getElementById('resend-email').value.trim();
+            const msg = document.getElementById('resend-msg');
+            if (!email) { msg.style.color='#fca5a5'; msg.textContent='Email is required.'; return; }
+            try {
+                const res = await fetch('/api/resend-verification', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ email })
+                });
+                const data = await res.json();
+                msg.style.color = res.ok ? '#6ee7b7' : '#fca5a5';
+                msg.textContent = data.message;
+            } catch (e) {
+                msg.style.color = '#fca5a5';
+                msg.textContent = 'Error sending request.';
+            }
+        }
+
+        window.showResend = showResend;
+        window.doResend = doResend;
+
+        if (!token) {
+            showError('No verification token found in the URL. Enter it manually:');
+            actionsDiv.innerHTML = `
+                <p style="color:rgba(255,255,255,0.7); font-size:14px; margin-bottom:12px;">Paste the verification token from your email:</p>
+                <input type="text" id="manual-token" placeholder="paste token here"
+                    style="width:100%; padding:12px 16px; border-radius:8px; border:1px solid rgba(255,255,255,0.2);
+                           background:rgba(255,255,255,0.08); color:#fff; font-size:14px; box-sizing:border-box; margin-bottom:12px;">
+                <button class="btn-primary" onclick="verifyManual()">Verify</button>
+                <button class="btn-secondary" onclick="showResend()" style="display:block; margin:12px auto 0;">Resend Verification</button>
+            `;
+            return;
+        }
+
+        window.verifyManual = async function () {
+            const t = document.getElementById('manual-token').value.trim();
+            if (!t) return;
+            const res = await fetch(`/api/verify-email?token=${encodeURIComponent(t)}`);
+            const data = await res.json();
+            if (res.ok) { showSuccess(data.message); } else { showError(data.message); }
+        };
+
+        try {
+            const res = await fetch(`/api/verify-email?token=${encodeURIComponent(token)}`);
+            const data = await res.json();
+            if (res.ok) {
+                showSuccess(data.message);
+            } else {
+                showError(data.message);
+            }
+        } catch (e) {
+            showError('Could not connect to the server. Please try again.');
+        }
+    })();
+</script>
+
+</body>
+</html>

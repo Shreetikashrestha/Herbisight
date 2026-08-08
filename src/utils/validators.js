@@ -24,7 +24,7 @@ const signupRules = [
         .trim()
         .matches(/^\+?[\d\s-]{7,15}$/).withMessage('Invalid phone number'),
     body('password')
-        .isLength({ min: 8, max: 128 }).withMessage('Password must be 8-128 characters')
+        .isLength({ min: 12, max: 128 }).withMessage('Password must be 12-128 characters')
         .matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?])/)
         .withMessage('Password must include uppercase, lowercase, number, and special character'),
     handleValidation
@@ -44,7 +44,7 @@ const resetPasswordRules = [
     body('email').trim().isEmail().withMessage('Invalid email').normalizeEmail(),
     body('otp').trim().isLength({ min: 6, max: 6 }).withMessage('OTP must be 6 digits'),
     body('newPassword')
-        .isLength({ min: 8, max: 128 }).withMessage('Password must be 8-128 characters')
+        .isLength({ min: 12, max: 128 }).withMessage('Password must be 12-128 characters')
         .matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?])/)
         .withMessage('Password must include uppercase, lowercase, number, and special character'),
     handleValidation

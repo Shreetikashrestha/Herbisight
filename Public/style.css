@@ -6,16 +6,17 @@
 }
 
 html, body {
-    height: 100%;
-    overflow: hidden; /* Prevent scrolling */
+    height: auto;
+    min-height: 100%;
+    overflow-y: auto; /* Allow scrolling on all pages */
     font-family: 'Inter', sans-serif;
 }
 
 body {
     display: flex;
     justify-content: center;
-    align-items: center;
-    background: #A3D8C6; 
+    align-items: flex-start;
+    background: #A3D8C6;
 }
 
 /* Container to fit screen */
@@ -226,11 +227,10 @@ body {
 .signin-form .form-group input {
     height: 50px;
     padding: 10px 20px;
-    border: none;
+    border: 1px solid #ccc;
     border-radius: 8px;
-    background:1px solid #ccc;
+    background: #fff;
     font-size: 16px;
-    border-radius: 50px;
 }
 
 .signin-btn {
@@ -455,4 +455,143 @@ body {
       padding: 1.5rem;
     }
   }
-  
+
+/* =============================================
+   Password Strength Meter
+   ============================================= */
+.password-strength-wrapper {
+    margin-top: 8px;
+    margin-bottom: 4px;
+}
+
+.password-strength-bar {
+    height: 6px;
+    background: rgba(0,0,0,0.15);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 5px;
+}
+
+.password-strength-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 3px;
+    transition: width 0.35s ease, background 0.35s ease;
+}
+
+.password-strength-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+/* Strength levels */
+.strength-weak .password-strength-fill  { background: #ef4444; width: 25%; }
+.strength-fair .password-strength-fill  { background: #f59e0b; width: 50%; }
+.strength-good .password-strength-fill  { background: #3b82f6; width: 75%; }
+.strength-strong .password-strength-fill { background: #22c55e; width: 100%; }
+
+.strength-weak .password-strength-label  { color: #ef4444; }
+.strength-fair .password-strength-label  { color: #f59e0b; }
+.strength-good .password-strength-label  { color: #3b82f6; }
+.strength-strong .password-strength-label { color: #22c55e; }
+
+/* Password requirements checklist */
+.password-requirements {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+    margin-bottom: 4px;
+}
+
+.password-requirements .req {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    background: rgba(0,0,0,0.08);
+    color: #888;
+    border: 1px solid rgba(0,0,0,0.1);
+    transition: all 0.25s ease;
+    white-space: nowrap;
+}
+
+.password-requirements .req.met {
+    background: rgba(34, 197, 94, 0.15);
+    color: #16a34a;
+    border-color: rgba(34, 197, 94, 0.35);
+}
+
+/* =============================================
+   CAPTCHA Wrapper
+   ============================================= */
+.captcha-wrapper {
+    margin: 14px 0 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+/* Allow right panel to scroll on signup page (more fields) */
+.right-panel {
+    overflow-y: auto;
+    padding-bottom: 20px;
+}
+/* =============================================
+   Responsive Design
+   ============================================= */
+@media (max-width: 768px) {
+    .container {
+        flex-direction: column;
+        height: auto;
+        min-height: 100vh;
+    }
+    .left-panel {
+        width: 100%;
+        height: auto;
+        padding: 40px 20px;
+    }
+    .right-panel {
+        width: 100%;
+        padding: 30px 20px;
+        overflow-y: visible;
+    }
+    .welcome-text {
+        font-size: 40px;
+        transform: none;
+        white-space: normal;
+    }
+    .site-name {
+        font-size: 26px;
+    }
+    .form-title {
+        font-size: 26px;
+        margin-bottom: 20px;
+    }
+    .form-group input {
+        height: 44px;
+        font-size: 15px;
+    }
+    .profile-container {
+        margin: 20px 12px;
+        padding: 20px;
+    }
+    .profile-info {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .welcome-text {
+        font-size: 30px;
+    }
+    .right-panel {
+        padding: 20px 14px;
+    }
+}
+
+.iforgotpassword,
+.verify-card {
+    margin: 5vh auto;
+}

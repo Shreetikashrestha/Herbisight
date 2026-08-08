@@ -51,6 +51,42 @@
         </form>
 
         <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #eee;">
+            <h3 style="color: #2d6a4f; margin-bottom: 10px;">Security (Two-Factor Authentication)</h3>
+            <p style="font-size: 13px; color: #666;">Add an extra layer of security with an authenticator app (Google Authenticator, Authy, etc.).</p>
+
+            <div id="mfa-disabled-section">
+                <button type="button" id="mfa-enable-btn" class="btn">Enable MFA</button>
+                <div id="mfa-setup-area" style="display: none; margin-top: 15px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                    <p style="font-size: 13px;"><strong>1.</strong> Scan this QR code with your authenticator app:</p>
+                    <img id="mfa-qr" alt="MFA QR code" style="width: 200px; height: 200px; border: 1px solid #ddd; border-radius: 6px; background: #fff; padding: 8px;">
+                    <p style="font-size: 13px;">Or enter this code manually: <strong><span id="mfa-secret"></span></strong></p>
+                    <div class="form-group" style="margin-top: 10px;">
+                        <label for="mfa-code-input"><strong>2.</strong> Enter the 6-digit code from your app</label>
+                        <input type="text" id="mfa-code-input" maxlength="6" inputmode="numeric" placeholder="123456">
+                    </div>
+                    <button type="button" id="mfa-verify-btn" class="btn">Verify &amp; Enable</button>
+                </div>
+            </div>
+
+            <div id="mfa-enabled-section" style="display: none; margin-top: 10px;">
+                <button type="button" id="mfa-disable-btn" class="btn" style="background: #c0392b;">Disable MFA</button>
+                <div id="mfa-disable-area" style="display: none; margin-top: 15px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                    <div class="form-group">
+                        <label for="mfa-disable-password">Password</label>
+                        <input type="password" id="mfa-disable-password">
+                    </div>
+                    <div class="form-group">
+                        <label for="mfa-disable-code">Current 6-digit MFA code</label>
+                        <input type="text" id="mfa-disable-code" maxlength="6" inputmode="numeric" placeholder="123456">
+                    </div>
+                    <button type="button" id="mfa-confirm-disable-btn" class="btn" style="background: #c0392b;">Confirm Disable</button>
+                </div>
+            </div>
+
+            <p id="mfa-msg" style="font-size: 13px; margin-top: 10px;"></p>
+        </div>
+
+        <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #eee;">
             <a href="main.html" style="color: #2d6a4f; text-decoration: none;">Back to Home</a>
             &nbsp;|&nbsp;
             <a href="/api/export-data" style="color: #2d6a4f; text-decoration: none;">Export My Data</a>

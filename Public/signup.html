@@ -3,8 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign Up Page</title>
+    <title>Sign Up - HerbiSight</title>
+    <meta name="description" content="Create your HerbiSight account to identify medicinal plants.">
     <link rel="stylesheet" href="style.css">
+    <script src="https://js.hcaptcha.com/1/api.js" async defer></script>
     <script defer src="script.js"></script>
 </head>
 <body>
@@ -21,31 +23,45 @@
         <form class="signup-form" id="signup-form">
             <div class="form-group">
                 <label for="full-name">FULL NAME*</label>
-                <input type="text" id="full-name" placeholder="Example: JOHN SMITH">
+                <input type="text" id="full-name" placeholder="Example: JOHN SMITH" autocomplete="name">
                 <small class="error-message"></small>
             </div>
 
             <div class="form-group">
                 <label for="phone-number">PHONE NUMBER*</label>
-                <input type="tel" id="phone-number" placeholder="Example: 9874561239">
+                <input type="tel" id="phone-number" placeholder="Example: 9874561239" autocomplete="tel">
                 <small class="error-message"></small>
             </div>
 
             <div class="form-group">
                 <label for="email">EMAIL ADDRESS*</label>
-                <input type="email" id="email" placeholder="Example: johnsmith@email.com">
+                <input type="email" id="email" placeholder="Example: johnsmith@email.com" autocomplete="email">
                 <small class="error-message"></small>
             </div>
 
             <div class="form-group">
                 <label for="password">PASSWORD*</label>
-                <input type="password" id="password" placeholder="Enter your password">
+                <input type="password" id="password" placeholder="Minimum 12 characters" autocomplete="new-password">
+                <!-- Password Strength Meter -->
+                <div class="password-strength-wrapper" id="password-strength-wrapper" style="display:none;">
+                    <div class="password-strength-bar">
+                        <div class="password-strength-fill" id="password-strength-fill"></div>
+                    </div>
+                    <span class="password-strength-label" id="password-strength-label"></span>
+                </div>
+                <div class="password-requirements" id="password-requirements">
+                    <span class="req" id="req-length">✗ 12+ characters</span>
+                    <span class="req" id="req-upper">✗ Uppercase letter</span>
+                    <span class="req" id="req-lower">✗ Lowercase letter</span>
+                    <span class="req" id="req-number">✗ Number</span>
+                    <span class="req" id="req-special">✗ Special character</span>
+                </div>
                 <small class="error-message"></small>
             </div>
 
             <div class="form-group">
                 <label for="confirm-password">CONFIRM PASSWORD*</label>
-                <input type="password" id="confirm-password" placeholder="Re-enter your password">
+                <input type="password" id="confirm-password" placeholder="Re-enter your password" autocomplete="new-password">
                 <small class="error-message"></small>
             </div>
 
@@ -55,7 +71,13 @@
                 <small class="error-message"></small>
             </div>
 
-            <button type="submit" class="signup-btn">SIGN UP</button>
+            <!-- hCaptcha Widget -->
+            <div class="captcha-wrapper">
+                <div class="h-captcha" data-sitekey="10000000-ffff-ffff-ffff-000000000001" id="signup-captcha"></div>
+                <small class="error-message" id="captcha-error"></small>
+            </div>
+
+            <button type="submit" class="signup-btn" id="signup-btn">SIGN UP</button>
 
             <p class="already-have">ALREADY HAVE AN ACCOUNT? <a href="signin.html">CLICK HERE</a></p>
         </form>

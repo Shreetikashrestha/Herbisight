@@ -41,11 +41,11 @@ module.exports = {
         }
     },
     accountLockout: {
-        maxAttempts: 12,
+        maxAttempts: 5,
         lockDuration: 30 * 60 * 1000
     },
     password: {
-        minLength: 8,
+        minLength: 12,
         maxLength: 128,
         requireUppercase: true,
         requireLowercase: true,

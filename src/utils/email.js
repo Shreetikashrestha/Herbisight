@@ -92,4 +92,44 @@ async function sendWelcomeEmail(toEmail, fullName) {
     }
 }
 
-module.exports = { sendOtpEmail, sendWelcomeEmail };
+async function sendVerificationEmail(toEmail, fullName, token) {
+    const transport = getTransporter();
+    const baseUrl = process.env.BASE_URL || 'http://localhost:3000';
+    const verifyLink = `${baseUrl}/verify-email.html?token=${token}`;
+
+    if (!transport) {
+        logger.warn('Verification email skipped - SMTP not configured', { email: toEmail.substring(0, 3) + '***' });
+        return false;
+    }
+
+    try {
+        await transport.sendMail({
+            from: process.env.SMTP_FROM || process.env.SMTP_USER,
+            to: toEmail,
+            subject: 'HerbiSight - Verify Your Email Address',
+            html: `
+                <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 20px;">
+                    <h2 style="color: #2d6a4f;">Verify Your Email, ${fullName}!</h2>
+                    <p>Thank you for registering with HerbiSight. Please verify your email address to activate your account.</p>
+                    <div style="text-align: center; margin: 30px 0;">
+                        <a href="${verifyLink}" style="display: inline-block; background: #2d6a4f; color: white; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-size: 16px; font-weight: bold;">
+                            ✅ Verify My Email
+                        </a>
+                    </div>
+                    <p style="color: #666; font-size: 14px;">This link expires in <strong>24 hours</strong>.</p>
+                    <p style="color: #666; font-size: 14px;">If you did not create an account, please ignore this email.</p>
+                    <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
+                    <p style="color: #999; font-size: 12px;">HerbiSight - Medicinal Plant Identification System</p>
+                </div>
+            `,
+            text: `Hi ${fullName},\n\nPlease verify your email by visiting: ${verifyLink}\n\nThis link expires in 24 hours.\n\nHerbiSight`
+        });
+        logger.info('Verification email sent', { email: toEmail.substring(0, 3) + '***' });
+        return true;
+    } catch (error) {
+        logger.error('Failed to send verification email', { error: error.message, email: toEmail.substring(0, 3) + '***' });
+        return false;
+    }
+}
+
+module.exports = { sendOtpEmail, sendWelcomeEmail, sendVerificationEmail };

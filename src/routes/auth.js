@@ -3,7 +3,7 @@ const router = express.Router();
 const bcrypt = require('bcrypt');
 const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
-const passport = null; // passport 0.7 hangs on require() in Node.js v24; lazy-loaded below when needed
+let passport = null; // assigned when Google OAuth is configured
 const pool = require('../config/database');
 const logger = require('../config/logger');
 const security = require('../config/security');
@@ -11,8 +11,46 @@ const { signupRules, loginRules, resetPasswordRules } = require('../utils/valida
 const { loginLimiter, passwordResetLimiter } = require('../middleware/rateLimiter');
 const { logActivity } = require('../middleware/activityLogger');
 const { generateSecret, verifyToken, generateQRCode } = require('../utils/crypto');
-const { sendOtpEmail, sendWelcomeEmail } = require('../utils/email');
+const { sendOtpEmail, sendWelcomeEmail, sendVerificationEmail } = require('../utils/email');
 const { isAuthenticated } = require('../middleware/auth');
+
+// ========== hCaptcha Verification Helper ==========
+
+async function verifyCaptcha(token) {
+    // If no secret is configured, skip CAPTCHA verification (dev mode)
+    const secret = process.env.HCAPTCHA_SECRET;
+    if (!secret || secret === 'dev-skip') {
+        logger.warn('hCaptcha skipped - HCAPTCHA_SECRET not configured');
+        return true;
+    }
+    if (!token) return false;
+    try {
+        const https = require('https');
+        const qs = require('querystring');
+        const body = qs.stringify({ secret, response: token });
+        return await new Promise((resolve) => {
+            const req = https.request({
+                hostname: 'hcaptcha.com',
+                path: '/siteverify',
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Content-Length': Buffer.byteLength(body) }
+            }, (res) => {
+                let data = '';
+                res.on('data', chunk => data += chunk);
+                res.on('end', () => {
+                    try { resolve(JSON.parse(data).success === true); }
+                    catch { resolve(false); }
+                });
+            });
+            req.on('error', () => resolve(false));
+            req.write(body);
+            req.end();
+        });
+    } catch (err) {
+        logger.error('CAPTCHA verification error', { error: err.message });
+        return false;
+    }
+}
 
 // ========== JWT Helpers ==========
 
@@ -92,6 +130,9 @@ async function createSessionAndRespond(req, res, user) {
 // ========== Google OAuth Strategy ==========
 
 if (security.oauth.google.clientId && security.oauth.google.clientSecret) {
+    // passport 0.7 hangs on require() in Node.js v24 (host only); the app
+    // container runs Node 20 where it is safe to require it here.
+    passport = require('passport');
     const GoogleStrategy = require('passport-google-oauth20').Strategy;
     passport.use(new GoogleStrategy({
         clientID: security.oauth.google.clientId,
@@ -139,7 +180,13 @@ if (security.oauth.google.clientId && security.oauth.google.clientSecret) {
 // ========== Registration ==========
 
 router.post('/submit-form', signupRules, async (req, res) => {
-    const { fullName, phoneNumber, email, password } = req.body;
+    const { fullName, phoneNumber, email, password, captchaToken } = req.body;
+
+    // Verify CAPTCHA
+    const captchaOk = await verifyCaptcha(captchaToken);
+    if (!captchaOk) {
+        return res.status(400).json({ message: 'CAPTCHA verification failed. Please try again.' });
+    }
 
     try {
         const [existing] = await pool.query(
@@ -152,25 +199,107 @@ router.post('/submit-form', signupRules, async (req, res) => {
 
         const hashedPassword = await bcrypt.hash(password, security.bcrypt.saltRounds);
         const [result] = await pool.query(
-            'INSERT INTO users (full_name, phone_number, email, password, role_id) VALUES (?, ?, ?, ?, (SELECT id FROM roles WHERE name = "user"))',
+            'INSERT INTO users (full_name, phone_number, email, password, role_id, email_verified) VALUES (?, ?, ?, ?, (SELECT id FROM roles WHERE name = "user"), FALSE)',
             [fullName, phoneNumber, email, hashedPassword]
         );
 
+        // Generate email verification token
+        const verifyToken = crypto.randomBytes(32).toString('hex');
+        await pool.query(
+            'INSERT INTO email_verification_tokens (user_id, token, expires_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 24 HOUR))',
+            [result.insertId, verifyToken]
+        );
+
         logger.info('New user registered', { userId: result.insertId });
-        sendWelcomeEmail(email, fullName).catch(err => {
-            logger.error('Welcome email failed', { error: err.message });
+        sendVerificationEmail(email, fullName, verifyToken).catch(err => {
+            logger.error('Verification email failed', { error: err.message });
         });
-        res.status(201).json({ message: 'Signup successful!' });
+        res.status(201).json({ message: 'Signup successful! Please check your email to verify your account before signing in.' });
     } catch (error) {
         logger.error('Signup error', { error: error.message });
         res.status(500).json({ message: 'Signup failed, please try again later.' });
     }
 });
 
+// ========== Email Verification ==========
+
+router.get('/verify-email', async (req, res) => {
+    const { token } = req.query;
+
+    if (!token) {
+        return res.status(400).json({ message: 'Verification token is required.' });
+    }
+
+    try {
+        const [rows] = await pool.query(
+            'SELECT user_id FROM email_verification_tokens WHERE token = ? AND expires_at > NOW()',
+            [token]
+        );
+
+        if (rows.length === 0) {
+            return res.status(400).json({ message: 'Invalid or expired verification link.' });
+        }
+
+        const userId = rows[0].user_id;
+        await pool.query('UPDATE users SET email_verified = TRUE WHERE id = ?', [userId]);
+        await pool.query('DELETE FROM email_verification_tokens WHERE user_id = ?', [userId]);
+
+        logActivity(userId, 'EMAIL_VERIFIED', {}, req);
+        res.status(200).json({ message: 'Email verified successfully! You can now sign in.' });
+    } catch (error) {
+        logger.error('Email verification error', { error: error.message });
+        res.status(500).json({ message: 'Server error during verification.' });
+    }
+});
+
+router.post('/resend-verification', async (req, res) => {
+    const { email } = req.body;
+    if (!email) return res.status(400).json({ message: 'Email is required.' });
+
+    const defaultMsg = 'If an unverified account exists, a new verification email has been sent.';
+
+    try {
+        const [rows] = await pool.query(
+            'SELECT id, full_name, email_verified FROM users WHERE email = ?',
+            [email]
+        );
+
+        if (rows.length === 0 || rows[0].email_verified) {
+            return res.status(200).json({ message: defaultMsg });
+        }
+
+        const userId = rows[0].id;
+        const newToken = crypto.randomBytes(32).toString('hex');
+        await pool.query(
+            'DELETE FROM email_verification_tokens WHERE user_id = ?',
+            [userId]
+        );
+        await pool.query(
+            'INSERT INTO email_verification_tokens (user_id, token, expires_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 24 HOUR))',
+            [userId, newToken]
+        );
+
+        sendVerificationEmail(email, rows[0].full_name, newToken).catch(err => {
+            logger.error('Resend verification email failed', { error: err.message });
+        });
+
+        res.status(200).json({ message: defaultMsg });
+    } catch (error) {
+        logger.error('Resend verification error', { error: error.message });
+        res.status(500).json({ message: 'Server error.' });
+    }
+});
+
 // ========== Login ==========
 
 router.post('/login', loginLimiter, loginRules, async (req, res) => {
-    const { email, password } = req.body;
+    const { email, password, captchaToken } = req.body;
+
+    // Verify CAPTCHA
+    const captchaOk = await verifyCaptcha(captchaToken);
+    if (!captchaOk) {
+        return res.status(400).json({ message: 'CAPTCHA verification failed. Please try again.' });
+    }
 
     try {
         const [rows] = await pool.query(
@@ -186,6 +315,14 @@ router.post('/login', loginLimiter, loginRules, async (req, res) => {
         if (user.oauth_provider) {
             return res.status(400).json({
                 message: 'This account uses Google login. Please sign in with Google.'
+            });
+        }
+
+        // Block unverified accounts
+        if (!user.email_verified) {
+            return res.status(403).json({
+                message: 'Please verify your email address before signing in. Check your inbox or resend the verification email.',
+                emailUnverified: true
             });
         }
 
@@ -354,17 +491,22 @@ if (security.oauth.google.clientId && security.oauth.google.clientSecret) {
 
 router.post('/reauth', isAuthenticated, async (req, res) => {
     const { password } = req.body;
-    if (!password) {
-        return res.status(400).json({ message: 'Password is required for re-authentication.' });
-    }
     try {
-        const [rows] = await pool.query('SELECT password FROM users WHERE id = ?', [req.session.userId]);
+        const [rows] = await pool.query('SELECT password, oauth_provider FROM users WHERE id = ?', [req.session.userId]);
         if (rows.length === 0) {
             return res.status(401).json({ message: 'Invalid credentials.' });
         }
-        const isMatch = await bcrypt.compare(password, rows[0].password);
-        if (!isMatch) {
-            return res.status(401).json({ message: 'Incorrect password.' });
+        const user = rows[0];
+        // Google/OAuth accounts have no usable local password — the user was
+        // already authenticated by the provider, so just refresh the window.
+        if (!user.oauth_provider) {
+            if (!password) {
+                return res.status(400).json({ message: 'Password is required for re-authentication.' });
+            }
+            const isMatch = await bcrypt.compare(password, user.password);
+            if (!isMatch) {
+                return res.status(401).json({ message: 'Incorrect password.' });
+            }
         }
         req.session.lastAuthTimestamp = Date.now();
         req.session.save((err) => {
